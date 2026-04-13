@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>법인카드 경비 정리기</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f7f7f5;color:#1a1a1a;}
+.wrap{max-width:900px;margin:0 auto;padding:2rem 1.5rem;}
+h1{font-size:22px;font-weight:600;margin-bottom:4px;}
+.sub{font-size:13px;color:#888;margin-bottom:2rem;}
+.section-label{font-size:14px;font-weight:600;margin-bottom:10px;}
+.card-map-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+.card-map-row input,.card-map-row select{padding:8px 11px;font-size:13px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1a1a1a;}
+.card-map-row input{width:200px;}
+.card-map-row select{width:130px;}
+.card-map-row input:focus,.card-map-row select:focus{outline:none;border-color:#999;}
+.add-map-btn{font-size:12px;padding:6px 14px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#666;cursor:pointer;margin-bottom:1.5rem;display:inline-block;}
+.add-map-btn:hover{background:#f5f5f5;}
+.del-btn{font-size:12px;padding:5px 10px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#aaa;cursor:pointer;}
+.del-btn:hover{color:#e24b4a;border-color:#e24b4a;}
+.divider{border:none;border-top:1px solid #eee;margin:1.5rem 0;}
+.hint{font-size:12px;color:#aaa;margin:5px 0 10px;line-height:1.7;}
+.col-hint{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.col-tag{font-size:11px;padding:3px 8px;background:#f0f0f0;border-radius:4px;color:#666;}
+.col-tag.req{background:#e6f1fb;color:#0c447c;font-weight:500;}
+textarea{width:100%;height:150px;padding:10px 12px;font-size:12px;font-family:'Courier New',monospace;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1a1a1a;resize:vertical;line-height:1.6;}
+textarea:focus{outline:none;border-color:#999;}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2rem;}
+button{padding:9px 18px;font-size:13px;font-weight:500;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1a1a1a;cursor:pointer;}
+button:hover{background:#f5f5f5;}
+button.primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+button.primary:hover{background:#333;}
+button.dl{color:#0f6e56;border-color:#0f6e56;}
+button.dl:hover{background:#e1f5ee;}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.mc{background:#fff;border:1px solid #eee;border-radius:10px;padding:14px;}
+.ml{font-size:11px;color:#999;margin-bottom:4px;}
+.mv{font-size:20px;font-weight:600;color:#1a1a1a;}
+.mv.warn{color:#ba7517;}
+.tabs{display:flex;border-bottom:1px solid #ddd;margin-bottom:1rem;}
+.tab{padding:9px 18px;font-size:13px;cursor:pointer;color:#999;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.tab.active{color:#1a1a1a;font-weight:600;border-bottom-color:#1a1a1a;}
+.panel{display:none;}.panel.active{display:block;}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:9px 11px;border-bottom:1px solid #ddd;font-weight:600;color:#888;font-size:12px;white-space:nowrap;background:#fafafa;}
+td{padding:9px 11px;border-bottom:1px solid #f0f0f0;color:#1a1a1a;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafafa;}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;font-weight:500;}
+.b1{background:#e6f1fb;color:#0c447c;}
+.b2{background:#eeedfe;color:#3c3489;}
+.b3{background:#e1f5ee;color:#085041;}
+.bx{background:#f1efe8;color:#444441;}
+.a-복리후생비{background:#e1f5ee;color:#085041;}
+.a-접대비{background:#faeeda;color:#633806;}
+.a-교통비{background:#eeedfe;color:#3c3489;}
+.a-통신비{background:#fbeaf0;color:#72243e;}
+.a-광고선전비{background:#faece7;color:#712b13;}
+.a-도서인쇄비{background:#eaf3de;color:#27500a;}
+.a-소모품비{background:#e6f1fb;color:#0c447c;}
+.a-수수료{background:#fcebeb;color:#791f1f;}
+.a-식대{background:#e1f5ee;color:#085041;}
+.a-기타{background:#f1efe8;color:#444441;}
+.flag{font-size:11px;color:#e24b4a;font-weight:500;}
+.warn-box{font-size:13px;color:#ba7517;background:#faeeda;border-radius:8px;padding:10px 14px;margin-bottom:1rem;border:1px solid #f0d080;}
+.info-box{font-size:12px;color:#0c447c;background:#e6f1fb;border-radius:8px;padding:10px 14px;margin-bottom:1rem;line-height:1.7;}
+.chart-section{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid #eee;}
+.chart-title{font-size:13px;font-weight:600;color:#888;margin-bottom:1rem;}
+.chart-wrap{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;}
+.chart-wrap canvas{max-width:220px;max-height:220px;margin:0 auto;display:block;}
+.legend-list{display:flex;flex-direction:column;gap:8px;}
+.legend-item{display:flex;align-items:center;gap:10px;font-size:13px;}
+.legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.legend-name{flex:1;color:#1a1a1a;}
+.legend-pct{font-weight:600;color:#1a1a1a;min-width:40px;text-align:right;}
+.legend-amt{font-size:12px;color:#aaa;min-width:80px;text-align:right;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>법인카드 경비 정리기</h1>
+  <p class="sub">비즈플레이 등 법인카드 정산 플랫폼에서 엑셀 다운로드 후 붙여넣으면 브랜드별·계정과목별로 자동 분류됩니다</p>
+
+  <div class="section-label">1단계 — 카드번호 · 브랜드 매핑 등록</div>
+  <p class="hint">카드번호 끝 4자리와 브랜드를 매핑해두면, 내역 붙여넣기만으로 자동 태깅돼요.</p>
+  <div id="map-rows">
+    <div class="card-map-row">
+      <input placeholder="카드번호 끝 4자리 (예: 1234)" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'')">
+      <select><option>브랜드1</option><option>브랜드2</option><option>브랜드3</option></select>
+      <button class="del-btn" onclick="delRow(this)">삭제</button>
+    </div>
+  </div>
+  <button class="add-map-btn" onclick="addMapRow()">+ 카드 추가</button>
+
+  <hr class="divider">
+
+  <div class="section-label">2단계 — 카드 사용 내역 붙여넣기</div>
+  <div class="info-box">
+    비즈플레이 엑셀 다운로드 컬럼 순서 (탭 또는 쉼표 구분, 헤더 행 자동 스킵)<br>
+    <b>승인일시</b> · <b>카드번호</b> · 카드소유자 · <b>가맹점명</b> · 업종 · 공급가액 · 부가세 · 봉사료 · <b>승인금액</b> · 승인번호 · 용도 · 결의상태<br>
+    <span style="color:#185fa5">※ 굵은 항목이 필수이며, 나머지는 없어도 인식됩니다. 카드번호는 마스킹(****) 포함 형태도 인식해요.</span>
+  </div>
+
+  <textarea id="raw" placeholder="비즈플레이에서 엑셀 다운로드 후 전체 선택(Ctrl+A) → 복사(Ctrl+C) → 여기에 붙여넣기(Ctrl+V)"></textarea>
+
+  <div class="btn-row">
+    <button class="primary" onclick="classify()">자동 분류하기</button>
+    <button onclick="loadSample()">예시 불러오기</button>
+    <button onclick="resetAll()">초기화</button>
+  </div>
+
+  <div id="result" style="display:none">
+    <div id="warn-box" class="warn-box" style="display:none"></div>
+    <div class="summary-grid">
+      <div class="mc"><div class="ml">총 건수</div><div class="mv" id="s-count">—</div></div>
+      <div class="mc"><div class="ml">총 승인금액</div><div class="mv" id="s-total">—</div></div>
+      <div class="mc"><div class="ml">브랜드 수</div><div class="mv" id="s-brands">—</div></div>
+      <div class="mc"><div class="ml">미매핑 건수</div><div class="mv warn" id="s-unmapped">—</div></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('all',this)">전체 내역</div>
+      <div class="tab" onclick="switchTab('brand',this)">브랜드별</div>
+      <div class="tab" onclick="switchTab('acct',this)">계정과목별</div>
+    </div>
+
+    <div id="panel-all" class="panel active">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>승인일시</th><th>브랜드</th><th>카드소유자</th><th>가맹점명</th><th>업종</th><th>계정과목</th><th style="text-align:right">공급가액</th><th style="text-align:right">부가세</th><th style="text-align:right">승인금액</th><th>용도</th><th>비고</th></tr></thead>
+          <tbody id="tbody-all"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="panel-brand" class="panel">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>브랜드</th><th>계정과목</th><th style="text-align:right">건수</th><th style="text-align:right">공급가액</th><th style="text-align:right">부가세</th><th style="text-align:right">승인금액</th><th style="text-align:right">비중</th></tr></thead>
+          <tbody id="tbody-brand"></tbody>
+        </table>
+      </div>
+      <div class="chart-section">
+        <div class="chart-title">브랜드별 금액 비중</div>
+        <div class="chart-wrap">
+          <canvas id="chart-brand"></canvas>
+          <div class="legend-list" id="legend-brand"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-acct" class="panel">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>계정과목</th><th style="text-align:right">건수</th><th style="text-align:right">공급가액</th><th style="text-align:right">부가세</th><th style="text-align:right">승인금액</th><th style="text-align:right">비중</th></tr></thead>
+          <tbody id="tbody-acct"></tbody>
+        </table>
+      </div>
+      <div class="chart-section">
+        <div class="chart-title">계정과목별 금액 비중</div>
+        <div class="chart-wrap">
+          <canvas id="chart-acct"></canvas>
+          <div class="legend-list" id="legend-acct"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:0;margin-top:1.25rem;">
+      <button class="dl" onclick="dlCSV(false)">전체 내역 CSV 다운로드</button>
+      <button class="dl" onclick="dlCSV(true)">브랜드별 요약 CSV 다운로드</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+var rows=[];
+var chartBrand=null, chartAcct=null;
+
+var BRAND_COLORS=['#378ADD','#7F77DD','#1D9E75'];
+var ACCT_COLORS=['#1D9E75','#BA7517','#7F77DD','#D4537E','#378ADD','#639922','#D85A30','#E24B4A','#888780','#0F6E56'];
+
+function drawDonut(canvasId,legendId,labels,values,colors){
+  var ctx=document.getElementById(canvasId).getContext('2d');
+  var existing=(canvasId==='chart-brand')?chartBrand:chartAcct;
+  if(existing)existing.destroy();
+
+  var total=values.reduce(function(a,b){return a+b;},0);
+  var chart=new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:labels,
+      datasets:[{data:values,backgroundColor:colors,borderWidth:2,borderColor:'#fff',hoverOffset:4}]
+    },
+    options:{
+      cutout:'65%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var pct=((c.parsed/total)*100).toFixed(1);return ' '+c.label+': '+pct+'% ('+Math.round(c.parsed).toLocaleString()+'원)';}}}},
+      animation:{animateRotate:true,duration:600}
+    }
+  });
+
+  if(canvasId==='chart-brand')chartBrand=chart;
+  else chartAcct=chart;
+
+  var legend=document.getElementById(legendId);
+  legend.innerHTML='';
+  labels.forEach(function(lb,i){
+    var pct=((values[i]/total)*100).toFixed(1);
+    var item=document.createElement('div');
+    item.className='legend-item';
+    item.innerHTML='<div class="legend-dot" style="background:'+colors[i]+'"></div>'
+      +'<span class="legend-name">'+lb+'</span>'
+      +'<span class="legend-pct">'+pct+'%</span>'
+      +'<span class="legend-amt">'+Math.round(values[i]).toLocaleString()+'원</span>';
+    legend.appendChild(item);
+  });
+}
+
+var RULES=[
+  {kw:['스타벅스','커피','카페','투썸','이디야','파리바게뜨','뚜레쥬르','편의점','gs25','cu','세븐일레븐','이마트24','베이커리','간식','음료'],acct:'복리후생비'},
+  {kw:['접대','회식','거래처','고객사'],acct:'접대비'},
+  {kw:['택시','버스','지하철','ktx','기차','코레일','고속버스','주유','주차','카카오t','유류'],acct:'교통비'},
+  {kw:['kt','skt','lg유플','통신비','인터넷','핸드폰','휴대폰','통신'],acct:'통신비'},
+  {kw:['광고','네이버광고','구글','google ads','페이스북','인스타','마케팅'],acct:'광고선전비'},
+  {kw:['교보문고','yes24','알라딘','도서','인쇄','복사','출판','프린트'],acct:'도서인쇄비'},
+  {kw:['올리브영','다이소','문구','소모품','사무용','소모품','사무'],acct:'소모품비'},
+  {kw:['수수료','이체수수료','결제대행','은행수수료'],acct:'수수료'},
+  {kw:['식당','한식','중식','일식','양식','점심','저녁','식사','밥','죽','본죽','스시','횟집','고기'],acct:'식대'},
+];
+
+function getAcct(merchant,sector,purpose){
+  var text=(merchant+' '+sector+' '+purpose).toLowerCase();
+  for(var i=0;i<RULES.length;i++)
+    for(var j=0;j<RULES[i].kw.length;j++)
+      if(text.indexOf(RULES[i].kw[j])!==-1) return RULES[i].acct;
+  return '기타';
+}
+
+function getMapping(){
+  var map={};
+  document.querySelectorAll('#map-rows .card-map-row').forEach(function(r){
+    var num=r.querySelector('input').value.trim();
+    var brand=r.querySelector('select').value;
+    if(num.length===4) map[num]=brand;
+  });
+  return map;
+}
+
+function getBrandClass(b){
+  if(b==='브랜드1')return 'b1';
+  if(b==='브랜드2')return 'b2';
+  if(b==='브랜드3')return 'b3';
+  return 'bx';
+}
+
+function fmt(n){return Math.round(n).toLocaleString()+'원';}
+
+function addMapRow(){
+  var div=document.createElement('div');
+  div.className='card-map-row';
+  div.innerHTML='<input placeholder="카드번호 끝 4자리" maxlength="4" oninput="this.value=this.value.replace(/\\D/g,\'\')"><select><option>브랜드1</option><option>브랜드2</option><option>브랜드3</option></select><button class="del-btn" onclick="delRow(this)">삭제</button>';
+  document.getElementById('map-rows').appendChild(div);
+}
+
+function delRow(btn){
+  var r=document.querySelectorAll('#map-rows .card-map-row');
+  if(r.length>1) btn.closest('.card-map-row').remove();
+}
+
+function isHeader(parts){
+  var j=parts.join('').toLowerCase();
+  return j.indexOf('승인일')!==-1||j.indexOf('가맹점')!==-1||j.indexOf('날짜')!==-1||j.indexOf('date')!==-1;
+}
+
+function extractCard(raw){
+  // 9430-1020-****-1234 형태에서 끝 4자리 추출
+  var clean=raw.replace(/\s/g,'');
+  var m=clean.match(/(\d{4})$/);
+  return m?m[1]:'';
+}
+
+function classify(){
+  var raw=document.getElementById('raw').value.trim();
+  if(!raw){alert('내역을 입력해주세요.');return;}
+  var mapping=getMapping();
+  var lines=raw.split('\n');
+  rows=[];
+  var unmapped=0;
+
+  lines.forEach(function(line,idx){
+    line=line.trim();if(!line)return;
+    var parts=line.indexOf('\t')!==-1?line.split('\t'):line.split(',');
+    parts=parts.map(function(p){return p.trim().replace(/^"|"$/g,'');});
+    if(idx===0&&isHeader(parts))return;
+    if(parts.length<4)return;
+
+    var datetime='',cardRaw='',owner='',merchant='',sector='',supply=0,vat=0,service=0,total=0,apprNo='',purpose='',status='';
+
+    if(parts.length>=9){
+      // 비즈플레이 풀 컬럼: 승인일시 카드번호 소유자 가맹점 업종 공급가액 부가세 봉사료 승인금액 승인번호 용도 결의상태
+      datetime=parts[0];cardRaw=parts[1];owner=parts[2];merchant=parts[3];
+      sector=parts[4]||'';
+      supply=parseInt((parts[5]||'0').replace(/[^0-9]/g,''))||0;
+      vat=parseInt((parts[6]||'0').replace(/[^0-9]/g,''))||0;
+      service=parseInt((parts[7]||'0').replace(/[^0-9]/g,''))||0;
+      total=parseInt((parts[8]||'0').replace(/[^0-9]/g,''))||0;
+      apprNo=parts[9]||'';purpose=parts[10]||'';status=parts[11]||'';
+    } else if(parts.length>=5){
+      datetime=parts[0];cardRaw=parts[1];owner=parts[2];merchant=parts[3];
+      total=parseInt((parts[4]||'0').replace(/[^0-9]/g,''))||0;
+      supply=Math.round(total/1.1);vat=total-supply;
+      purpose=parts[5]||'';
+    } else {
+      datetime=parts[0];cardRaw=parts[1];merchant=parts[2];
+      total=parseInt((parts[3]||'0').replace(/[^0-9]/g,''))||0;
+      supply=Math.round(total/1.1);vat=total-supply;
+    }
+
+    if(!merchant||!total)return;
+    var card=extractCard(cardRaw);
+    var brand=mapping[card]||'미매핑';
+    if(brand==='미매핑')unmapped++;
+    var acct=getAcct(merchant,sector,purpose);
+    rows.push({datetime:datetime,card:card,cardRaw:cardRaw,owner:owner,merchant:merchant,sector:sector,supply:supply,vat:vat,service:service,total:total,apprNo:apprNo,purpose:purpose,status:status,brand:brand,acct:acct});
+  });
+
+  if(!rows.length){alert('인식된 내역이 없습니다.\n형식을 확인하거나 예시 불러오기를 눌러보세요.');return;}
+
+  var grandTotal=rows.reduce(function(s,r){return s+r.total;},0);
+  var grandSupply=rows.reduce(function(s,r){return s+r.supply;},0);
+  var brands=[...new Set(rows.filter(function(r){return r.brand!=='미매핑';}).map(function(r){return r.brand;}))];
+
+  document.getElementById('s-count').textContent=rows.length+'건';
+  document.getElementById('s-total').textContent=fmt(grandTotal);
+  document.getElementById('s-brands').textContent=brands.length+'개';
+  document.getElementById('s-unmapped').textContent=unmapped+'건';
+
+  var wb=document.getElementById('warn-box');
+  if(unmapped>0){wb.style.display='block';wb.textContent='카드번호 매핑이 안 된 내역이 '+unmapped+'건 있어요. 1단계에서 해당 카드번호 끝 4자리를 추가해주세요.';}
+  else{wb.style.display='none';}
+
+  var sorted=[...rows].sort(function(a,b){return a.brand.localeCompare(b.brand)||a.datetime.localeCompare(b.datetime);});
+  var tb=document.getElementById('tbody-all');tb.innerHTML='';
+  sorted.forEach(function(r){
+    var flag=r.acct==='접대비'?'<span class="flag">증빙필요</span>':'';
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td style="color:#888;white-space:nowrap;font-size:12px">'+r.datetime+'</td>'
+      +'<td><span class="badge '+getBrandClass(r.brand)+'">'+r.brand+'</span></td>'
+      +'<td style="color:#888">'+r.owner+'</td>'
+      +'<td>'+r.merchant+'</td>'
+      +'<td style="color:#aaa;font-size:12px">'+r.sector+'</td>'
+      +'<td><span class="badge a-'+r.acct+'">'+r.acct+'</span></td>'
+      +'<td style="text-align:right;white-space:nowrap">'+r.supply.toLocaleString()+'</td>'
+      +'<td style="text-align:right;white-space:nowrap">'+r.vat.toLocaleString()+'</td>'
+      +'<td style="text-align:right;white-space:nowrap;font-weight:500">'+fmt(r.total)+'</td>'
+      +'<td style="color:#888;font-size:12px">'+r.purpose+'</td>'
+      +'<td>'+flag+'</td>';
+    tb.appendChild(tr);
+  });
+
+  var brandMap={};
+  rows.forEach(function(r){
+    if(!brandMap[r.brand])brandMap[r.brand]={};
+    if(!brandMap[r.brand][r.acct])brandMap[r.brand][r.acct]={count:0,supply:0,vat:0,total:0};
+    brandMap[r.brand][r.acct].count++;
+    brandMap[r.brand][r.acct].supply+=r.supply;
+    brandMap[r.brand][r.acct].vat+=r.vat;
+    brandMap[r.brand][r.acct].total+=r.total;
+  });
+  var tb2=document.getElementById('tbody-brand');tb2.innerHTML='';
+  Object.keys(brandMap).sort().forEach(function(b){
+    var bAccts=Object.keys(brandMap[b]).sort(function(x,y){return brandMap[b][y].total-brandMap[b][x].total;});
+    var bTotal=bAccts.reduce(function(s,a){return s+brandMap[b][a].total;},0);
+    var bSupply=bAccts.reduce(function(s,a){return s+brandMap[b][a].supply;},0);
+    var bVat=bAccts.reduce(function(s,a){return s+brandMap[b][a].vat;},0);
+    var first=true;
+    bAccts.forEach(function(a){
+      var pct=((brandMap[b][a].total/grandTotal)*100).toFixed(1);
+      var tr=document.createElement('tr');
+      var bc=first?'<td rowspan="'+bAccts.length+'" style="vertical-align:top;padding-top:11px"><span class="badge '+getBrandClass(b)+'">'+b+'</span><div style="font-size:11px;color:#999;margin-top:5px">합계 '+fmt(bTotal)+'</div></td>':'';
+      tr.innerHTML=bc
+        +'<td><span class="badge a-'+a+'">'+a+'</span></td>'
+        +'<td style="text-align:right">'+brandMap[b][a].count+'건</td>'
+        +'<td style="text-align:right">'+brandMap[b][a].supply.toLocaleString()+'원</td>'
+        +'<td style="text-align:right">'+brandMap[b][a].vat.toLocaleString()+'원</td>'
+        +'<td style="text-align:right;font-weight:500">'+fmt(brandMap[b][a].total)+'</td>'
+        +'<td style="text-align:right">'+pct+'%</td>';
+      tb2.appendChild(tr);first=false;
+    });
+  });
+
+  var acctMap={};
+  rows.forEach(function(r){
+    if(!acctMap[r.acct])acctMap[r.acct]={count:0,supply:0,vat:0,total:0};
+    acctMap[r.acct].count++;acctMap[r.acct].supply+=r.supply;acctMap[r.acct].vat+=r.vat;acctMap[r.acct].total+=r.total;
+  });
+  var acctList=Object.keys(acctMap).sort(function(a,b){return acctMap[b].total-acctMap[a].total;});
+  var tb3=document.getElementById('tbody-acct');tb3.innerHTML='';
+  acctList.forEach(function(a){
+    var pct=((acctMap[a].total/grandTotal)*100).toFixed(1);
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><span class="badge a-'+a+'">'+a+'</span></td>'
+      +'<td style="text-align:right">'+acctMap[a].count+'건</td>'
+      +'<td style="text-align:right">'+acctMap[a].supply.toLocaleString()+'원</td>'
+      +'<td style="text-align:right">'+acctMap[a].vat.toLocaleString()+'원</td>'
+      +'<td style="text-align:right;font-weight:500">'+fmt(acctMap[a].total)+'</td>'
+      +'<td style="text-align:right">'+pct+'%</td>';
+    tb3.appendChild(tr);
+  });
+
+  // 브랜드 도넛 차트
+  var brandTotals={};
+  rows.forEach(function(r){
+    if(!brandTotals[r.brand])brandTotals[r.brand]=0;
+    brandTotals[r.brand]+=r.total;
+  });
+  var bLabels=Object.keys(brandTotals).sort(function(a,b){return brandTotals[b]-brandTotals[a];});
+  var bValues=bLabels.map(function(b){return brandTotals[b];});
+  var bColors=bLabels.map(function(b,i){
+    if(b==='브랜드1')return BRAND_COLORS[0];
+    if(b==='브랜드2')return BRAND_COLORS[1];
+    if(b==='브랜드3')return BRAND_COLORS[2];
+    return ACCT_COLORS[i%ACCT_COLORS.length];
+  });
+  setTimeout(function(){drawDonut('chart-brand','legend-brand',bLabels,bValues,bColors);},100);
+
+  // 계정과목 도넛 차트
+  var aLabels=acctList;
+  var aValues=acctList.map(function(a){return acctMap[a].total;});
+  var aColors=acctList.map(function(a,i){return ACCT_COLORS[i%ACCT_COLORS.length];});
+  setTimeout(function(){drawDonut('chart-acct','legend-acct',aLabels,aValues,aColors);},100);
+
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+}
+
+function dlCSV(summary){
+  var bom='\uFEFF';var content='';
+  if(!summary){
+    content='승인일시,브랜드,카드번호,카드소유자,가맹점명,업종,계정과목,공급가액,부가세,승인금액,용도,결의상태,비고\n';
+    content+=rows.map(function(r){
+      return ['"'+r.datetime+'"',r.brand,'"'+r.cardRaw+'"','"'+r.owner+'"','"'+r.merchant+'"',r.sector,r.acct,r.supply,r.vat,r.total,'"'+r.purpose+'"',r.status,r.acct==='접대비'?'증빙필요':''].join(',');
+    }).join('\n');
+  } else {
+    var bmap={};
+    rows.forEach(function(r){
+      if(!bmap[r.brand])bmap[r.brand]={};
+      if(!bmap[r.brand][r.acct])bmap[r.brand][r.acct]={count:0,supply:0,vat:0,total:0};
+      bmap[r.brand][r.acct].count++;bmap[r.brand][r.acct].supply+=r.supply;bmap[r.brand][r.acct].vat+=r.vat;bmap[r.brand][r.acct].total+=r.total;
+    });
+    content='브랜드,계정과목,건수,공급가액,부가세,승인금액\n';
+    Object.keys(bmap).sort().forEach(function(b){
+      Object.keys(bmap[b]).sort().forEach(function(a){
+        content+=b+','+a+','+bmap[b][a].count+','+bmap[b][a].supply+','+bmap[b][a].vat+','+bmap[b][a].total+'\n';
+      });
+    });
+  }
+  var blob=new Blob([bom+content],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(summary?'브랜드별요약':'전체내역')+'_경비.csv';
+  a.click();
+}
+
+function loadSample(){
+  document.querySelectorAll('#map-rows .card-map-row').forEach(function(r,i){if(i>0)r.remove();});
+  var first=document.querySelector('#map-rows .card-map-row');
+  first.querySelector('input').value='1234';first.querySelector('select').value='브랜드1';
+  [{num:'5678',brand:'브랜드2'},{num:'9012',brand:'브랜드3'}].forEach(function(a){
+    addMapRow();
+    var all=document.querySelectorAll('#map-rows .card-map-row');
+    var last=all[all.length-1];
+    last.querySelector('input').value=a.num;last.querySelector('select').value=a.brand;
+  });
+  document.getElementById('raw').value=[
+    '승인일시\t카드번호\t카드소유자\t가맹점명\t업종\t공급가액\t부가세\t봉사료\t승인금액\t승인번호\t용도\t결의상태',
+    '2024-03-01 09:12:34\t9430-1020-****-1234\t김지수\t스타벅스 강남R점\t음료/커피\t31819\t3181\t0\t35000\tA12345001\t사내회의\t처리완료',
+    '2024-03-01 11:45:00\t9430-1020-****-5678\t박민준\t카카오T 택시\t운수업\t16364\t1636\t0\t18000\tA12345002\t거래처방문\t처리완료',
+    '2024-03-02 13:20:15\t9430-1020-****-9012\t이서연\t네이버 광고\t광고업\t227273\t22727\t0\t250000\tA12345003\t마케팅광고\t처리완료',
+    '2024-03-03 19:05:42\t9430-1020-****-1234\t김지수\t한우마을 강남점\t한식\t145455\t14545\t0\t160000\tA12345004\t거래처접대\t처리완료',
+    '2024-03-04 08:55:10\t9430-1020-****-5678\t박민준\tGS25 역삼역점\t편의점\t8091\t909\t0\t9000\tA12345005\t사무용품\t처리완료',
+    '2024-03-04 14:30:00\t9430-1020-****-9012\t이서연\tKT 기업고객센터\t통신업\t100000\t10000\t0\t110000\tA12345006\t법인통신비\t처리완료',
+    '2024-03-05 16:40:00\t9430-1020-****-5678\t박민준\t코레일 KTX\t철도운송\t47273\t4727\t0\t52000\tA12345007\t출장교통비\t처리완료',
+    '2024-03-06 11:00:00\t9430-1020-****-9012\t이서연\t교보문고 광화문점\t서적/문구\t40909\t4091\t0\t45000\tA12345008\t업무도서\t처리완료',
+    '2024-03-08 20:10:45\t9430-1020-****-5678\t박민준\t스시히로바 청담점\t일식\t200000\t20000\t0\t220000\tA12345009\t거래처접대\t처리완료',
+    '2024-03-09 13:25:00\t9430-1020-****-9012\t이서연\t올리브영 강남점\t화장품\t34545\t3455\t0\t38000\tA12345010\t복리후생\t처리완료',
+    '2024-03-11 09:00:00\t9430-1020-****-1234\t김지수\t본죽 강남직영점\t한식\t38182\t3818\t0\t42000\tA12345011\t팀점심\t처리완료',
+    '2024-03-12 11:00:00\t9430-1020-****-9999\t최현우\t스타벅스 본사DT점\t음료/커피\t25455\t2545\t0\t28000\tA12345012\t외부미팅\t미처리'
+  ].join('\n');
+}
+
+function resetAll(){rows=[];document.getElementById('result').style.display='none';document.getElementById('raw').value='';}
+</script>
+</body>
+</html>
